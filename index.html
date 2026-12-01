@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Audio examples for FRASE, a causal region-customizable target speaker extraction framework that separates and locates speakers frame by frame and applies the target region after the network.">
+  <title>FRASE Audio Demo</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css?v=fcb1f11597">
+  <script>
+    try { const t = localStorage.getItem('frase-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+  </script>
+  <script src="data.js?v=2f88ee90e4" defer></script>
+  <script src="app.js?v=588c22a8da" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="nav-wrap">
+      <a class="wordmark" href="#">FRASE</a>
+      <nav aria-label="Sections">
+        <a href="#method">Method</a>
+        <a href="#training-types">Training regions</a>
+        <a href="#unseen-types">Unseen regions</a>
+        <a href="#hard-cases">Hard cases</a>
+        <a href="#many-regions">Eight regions</a>
+        <a href="#conversation">Conversation</a>
+        <a href="#notes">Notes</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero wrap" aria-labelledby="title">
+      <p class="eyebrow">Audio demo</p>
+      <h1 id="title">FRASE: Region-customizable Target Speaker Extraction via Frame-wise Separation and Spatial Parameter Estimation</h1>
+      <p class="authors">Shulin He, Tongtao Ling, Qiuhao Feng, Zhihang Qu, Yue Qiao, Fan Fan, and Zhong-Qiu Wang</p>
+      <p class="status">Paper under review</p>
+      <p class="lede">Given a region around the listener, FRASE keeps the speech of every speaker inside the region and suppresses everyone else. The network only separates and locates the speakers at each frame. The region is applied afterwards, so one network pass serves any number of regions of any type, and the region can change at any frame.</p>
+      <ul class="highlights">
+        <li><strong>+2.7 / +2.9 dB</strong><span>SI-SDRi over a region-conditioned model with the same backbone on annuli and annular sectors, which are not used in training</span></li>
+        <li><strong>87.85%</strong><span>less DNN computation than the region-conditioned model when eight regions are extracted from each recording</span></li>
+        <li><strong>7.7 dB</strong><span>drop of the region-conditioned model in the first 0.5 s after the target region is switched; FRASE follows the new region at once</span></li>
+      </ul>
+    </section>
+
+    <section class="section tinted" id="method" aria-labelledby="method-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="method-title">How FRASE works</h2>
+          <p>The listener wears eight microphones, four at each ear. FRASE processes the mixture causally in 10 ms frames.</p>
+        </div>
+        <figure class="figure-card">
+          <div class="figure-scroll"><img src="assets/figures/overview.svg" alt="Overview of FRASE. An eight-channel mixture with speakers A, B and C enters FRASE, which outputs three streams per frame. Each stream carries one speaker's speech with its estimated position and uncertainty, and a speaker may move between streams across frames. An uncertainty-aware spatial selection then weights each stream by its probability of being active inside the region, for example keeping A and B for a disk and A plus part of C for a sector whose boundary is near C." width="2927" height="659"></div>
+          <figcaption>At each frame, the network separates the speakers into three streams and estimates their positions and uncertainty. Each stream is weighted by its probability of being active inside the region Ω, so speaker C, near the boundary of the sector, is partially kept. The annulus (†) is not used in training.</figcaption>
+        </figure>
+        <ol class="steps">
+          <li><b>Separate per frame</b>At every frame, the network splits up to three simultaneous speakers into three output streams. It does not need to know how many people take part in the whole recording.</li>
+          <li><b>Locate with uncertainty</b>For each stream, it estimates whether a speaker is active, the speaker's distance and azimuth, and how uncertain these estimates are.</li>
+          <li><b>Apply the region afterwards</b>The output sums the streams, each weighted by its probability of being active inside the region. The region never enters the network.</li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section wrap" aria-labelledby="listen-title">
+      <h2 id="listen-title" class="sr-only">How to listen</h2>
+      <p class="listening-guide"><span aria-hidden="true">🎧</span><span><b>Switch between sources while the audio plays.</b> The playback position is kept, so the same moment can be compared across the mixture, the target, FRASE, and C-ReZero. Headphones are recommended.</span></p>
+      <p class="section-note" style="margin-top:0">Each top view shows the listener at the center, facing up, with the target region shaded. Filled teal dots are speakers inside the region, and gray dots are speakers outside it. The target is the direct-path speech of the speakers inside the region at the reference microphone. C-ReZero is a region-conditioned model that takes the region as an input, re-implemented with the same backbone and training data as FRASE.</p>
+    </section>
+
+    <section class="section wrap" id="training-types" aria-labelledby="training-title">
+      <div class="section-head">
+        <h2 id="training-title">Region types used in training</h2>
+        <p>Disks bounded by a radius, angular windows bounded by two directions, and sectors bounded by both.</p>
+      </div>
+      <div class="example-list" data-group="training"></div>
+    </section>
+
+    <section class="section tinted" id="unseen-types" aria-labelledby="unseen-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="unseen-title">Region types not used in training</h2>
+          <p>FRASE extracts these regions in the same single pass. C-ReZero has to combine the outputs of several passes, e.g., an annulus is a disk minus a smaller disk.</p>
+        </div>
+        <div class="example-list" data-group="unseen"></div>
+      </div>
+    </section>
+
+    <section class="section wrap" id="hard-cases" aria-labelledby="hard-title">
+      <div class="section-head">
+        <h2 id="hard-title">Harder cases</h2>
+        <p>Speakers that satisfy only one of the two conditions of a sector, three or four speakers inside a disk, and speakers in similar directions.</p>
+      </div>
+      <div class="example-list" data-group="hard"></div>
+    </section>
+
+    <section class="section tinted" id="empty-region" aria-labelledby="empty-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="empty-title">An empty region</h2>
+          <p>When nobody is inside the region, the output should be silent. The number reported is the output energy relative to the mixture; lower is better.</p>
+        </div>
+        <div class="example-list" data-group="empty"></div>
+      </div>
+    </section>
+
+    <section class="section wrap" id="many-regions" aria-labelledby="many-title">
+      <div class="section-head">
+        <h2 id="many-title">Eight regions from one recording</h2>
+        <p>Pick a region to hear it. FRASE serves all eight from one network pass. The chart shows what the network estimates for each stream, which is all the selection needs.</p>
+      </div>
+      <div class="example-list" data-group="multi"></div>
+    </section>
+
+    <section class="section tinted" id="conversation" aria-labelledby="conv-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="conv-title">Switching the region during a conversation</h2>
+          <p>Four people hold two conversations around the listener. Halfway through, the target angular window moves from one pair to the other, and both systems switch within the same causal pass.</p>
+        </div>
+        <div class="example-list" data-group="conversation"></div>
+      </div>
+    </section>
+
+    <section class="section wrap credits" id="notes" aria-labelledby="notes-title">
+      <h2 id="notes-title">About these examples</h2>
+      <p id="selection-note">The examples are not hand-picked. In each test subset, we take the region whose FRASE SI-SDRi is closest to the median of that subset, so each example is typical of FRASE on that subset, and C-ReZero may be better or worse on it.</p>
+      <p>The test scenes are simulated: speech from LibriSpeech <i>test-clean</i>, diffuse noise synthesized from WHAM! recordings, rooms with T60 from 0.1 to 0.7 s, and speakers 0.25 to 4.2 m from the head. The signals are 16 kHz and the mixture is the reference microphone at the left ear. All files of one example are scaled by the same gain, so their relative levels are preserved.</p>
+      <p>Speech is derived from <a href="https://www.openslr.org/12">LibriSpeech</a> (CC BY 4.0) and noise from <a href="http://wham.whisper.ai/">WHAM!</a> (CC BY-NC 4.0). The audio on this page is shared for non-commercial research use.</p>
+    </section>
+  </main>
+
+  <footer class="footer wrap">
+    <span>FRASE audio demo</span>
+    <span><button type="button" class="theme-toggle" id="theme-toggle">Toggle light or dark</button></span>
+  </footer>
+</body>
+</html>
