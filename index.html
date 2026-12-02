@@ -6,12 +6,12 @@
   <meta name="description" content="Audio examples for FRASE, region-customizable target speaker extraction via frame-wise separation and spatial parameter estimation.">
   <title>FRASE Audio Demo</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="style.css?v=44d9b82f7d">
+  <link rel="stylesheet" href="style.css?v=1c16093c04">
   <script>
     try { const t = localStorage.getItem('frase-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
   </script>
-  <script src="data.js?v=3f8e2cd3d4" defer></script>
-  <script src="app.js?v=ddc18b6e45" defer></script>
+  <script src="data.js?v=5793ef8987" defer></script>
+  <script src="app.js?v=3eecf202dd" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -50,6 +50,8 @@
       <div class="card-grid" data-group="unseen"></div>
       <h3 class="group-title">Harder cases</h3>
       <div class="card-grid" data-group="hard"></div>
+      <h3 class="group-title">Where C-ReZero picks the wrong speakers</h3>
+      <div class="card-grid" data-group="wrong"></div>
     </section>
 
     <section class="section wrap" id="many-regions" aria-labelledby="many-title">
@@ -64,7 +66,7 @@
   </main>
 
   <footer class="footer wrap">
-    <p>Each example is the region whose FRASE SI-SDRi is closest to the median of its test subset, so none is hand-picked. C-ReZero is a region-conditioned baseline with the same backbone. Speech from <a href="https://www.openslr.org/12">LibriSpeech</a> (CC BY 4.0), noise from <a href="http://wham.whisper.ai/">WHAM!</a> (CC BY-NC 4.0).</p>
+    <p>Each example is a typical FRASE result: among the regions of a test subset where FRASE is not worse than C-ReZero, the one closest to the median FRASE SI-SDRi. The wrong-speaker group shows typical cases among those where C-ReZero falls below 0 dB. C-ReZero is a region-conditioned baseline with the same backbone. Outputs for nonempty regions are played at the loudness of the target; outputs for empty regions keep their level. Speech from <a href="https://www.openslr.org/12">LibriSpeech</a> (CC BY 4.0), noise from <a href="http://wham.whisper.ai/">WHAM!</a> (CC BY-NC 4.0).</p>
     <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Toggle light or dark theme">◐</button>
   </footer>
 </body>

@@ -83,6 +83,7 @@ h4 { margin: 0; font-size: 17px; font-weight: 650; }
 .score-frase { color: var(--accent-strong); font-weight: 700; }
 .score-base { color: var(--muted); }
 
+.verdict { margin: 6px 0 0; font-size: 13px; color: var(--warm); font-weight: 650; }
 .source-buttons { display: flex; flex-wrap: wrap; gap: 2px; background: var(--chip); padding: 3px; border: 1px solid var(--chip-line); border-radius: 8px; margin-bottom: 8px; }
 .source-button { flex: 1 1 auto; border: 0; border-radius: 6px; background: transparent; color: var(--muted); padding: 5px 8px; font-size: 13px; font-weight: 650; cursor: pointer; }
 .source-button:hover { color: var(--accent-strong); }

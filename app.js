@@ -120,7 +120,7 @@
         placed.push({ x: x + (right ? off : -off), y: y + dy, r: right });
         const color = sp.role === 'after' ? 'var(--warm)' : (inside ? 'var(--accent)' : 'var(--outside)');
         el('circle', { cx: x, cy: y, r: 8.5 * k, fill: color, stroke: 'var(--card)', 'stroke-width': 2 * k }, spkLayer);
-        if (k === 1) el('text', {
+        if (k === 1 || (opts && opts.labels)) el('text', {
           x: x + (right ? off : -off), y: y + 5 * k + dy, 'font-size': 15 * k, 'font-weight': 700,
           fill: color, 'text-anchor': right ? 'start' : 'end'
         }, spkLayer).textContent = sp.label;
@@ -223,11 +223,12 @@
   /* ---------- compact card ---------- */
   function card(ex) {
     const node = h('article', { class: 'card', id: ex.id });
-    const view = topView({ rmax: ex.rmax, speakers: ex.speakers, regions: [{ id: 'r', shape: ex.region }], alt: ex.alt, tooltip: ex.detail }, { compact: true });
+    const view = topView({ rmax: ex.rmax, speakers: ex.speakers, regions: [{ id: 'r', shape: ex.region }], alt: ex.alt, tooltip: ex.detail }, { compact: true, labels: !!ex.verdict });
     const text = h('div', { class: 'card-text' }, [
       h('h4', { text: ex.title }),
       h('p', { class: 'brief', text: ex.brief }),
-      scoreLine(ex.metrics, ex.kind)
+      scoreLine(ex.metrics, ex.kind),
+      ex.verdict ? h('p', { class: 'verdict', text: ex.verdict }) : null
     ]);
     node.append(h('div', { class: 'card-head' }, [view.svg, text]), makePlayer(trackList(ex), ex.title).node);
     return node;
