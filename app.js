@@ -317,6 +317,7 @@
   function moreDetails(ex, chart, players) {
     const d = h('details', { class: 'more' });
     d.appendChild(h('summary', { text: 'What the network outputs' }));
+    d.appendChild(h('p', { class: 'chart-note', text: 'Streams are output slots, not speakers. At every 10 ms frame, each talking speaker is placed in one slot, so a slot can carry different speakers at different times; the selection follows each slot\u2019s estimated position frame by frame.' }));
     if (chart) {
       const key = h('p', { class: 'chart-key' });
       key.innerHTML = [1, 2, 3].map(i => `<span><i style="background:var(--stream-${i})"></i>stream ${i}</span>`).join('') +
